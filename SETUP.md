@@ -1,5 +1,38 @@
 # DealWalk setup checklist
 
+## Remaining steps for this build
+
+The app is already in this repository. These steps need your Google login. Stay on the **Spark** plan and the **Gemini Developer API** free tier. Do not enable billing, and do not turn on a Blaze plan.
+
+1. Create a Firebase project at https://console.firebase.google.com/. Analytics is optional.
+2. Open **AI Services → AI Logic → Get started** and choose **Gemini Developer API**. Do not choose Vertex or Agent Platform.
+3. Register a **Web** app. Copy `.env.example` to `.env` and fill in the public web config before you build. Vite bakes those values into the Hosting bundle, so a later edit to `.env` needs another `npm run build` before deploy. Do not commit `.env`, debug tokens, or service account keys.
+4. App Check is required.
+   - Localhost: run `npm run dev`, open the app in Chrome, and copy the debug token printed in the console. In Firebase, open **App Check → your web app → Manage debug tokens** and paste it. Never commit that token. Do not add `localhost` to reCAPTCHA domains.
+   - Hosted site: create a score-based **reCAPTCHA Enterprise** key for the Hosting domain only, register that provider on the web app, and set `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` in `.env`.
+5. Enable **Authentication → Anonymous**. The hosted app signs a judge in as a guest. Google sign-in is not used. Add `localhost` and, after deploy, the Hosting domain to authorized domains.
+6. Create a **Cloud Firestore** database. Then, from this folder:
+
+```bash
+npm install
+npm install -g firebase-tools
+firebase login
+firebase use --add
+npm run build
+firebase deploy --only hosting,firestore
+```
+
+`firebase use --add` replaces the placeholder in `.firebaserc`. `firestore.rules` lets each signed-in user read and write only their own walks. Hosting serves the `dist` folder.
+
+7. Remote Config is optional. If you add it, the keys are `roomAnalysisPrompt`, `memoPrompt`, `cloudAfterRoomCount` (default 6), and `cloudAfterNoteChars` (default 1200). Built-in defaults are used when a fetch does not return a value.
+8. For an on-device demo, use desktop Chrome 139 or newer, enable **Gemma 4 for Built-in AI** and the Prompt API multimodal flag, and confirm the model at `chrome://on-device-internals`. The README has the flag names. If Nano is missing or still downloading, room analysis returns immediately in the cloud and the badge says **Cloud**. It does not wait out the download.
+
+After the site is live, a judge can open it, choose **Continue as guest**, click **Load sample walk**, analyze both rooms, and write the memo with redaction on. That path uses the free tier.
+
+The sections below are the original machine checklist (Kiro, Devpost, Chrome, Windows). Do not implement StitchWalk in this repository.
+
+---
+
 Follow this on **Jeff's machines**. This kit is meant to be opened in Kiro, which should generate the application code. Do not paste the app together in some other editor first — Kiroween requires evidenced Kiro use for work after October 30, 2026, and a committed `/.kiro` directory.
 
 Times below are **Pacific Time (America/Los_Angeles)**.

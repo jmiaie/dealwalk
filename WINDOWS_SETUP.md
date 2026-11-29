@@ -1,5 +1,7 @@
 # DealWalk — Windows PC Setup Guide (Nimo)
 
+The app is already built in this repository. The short list of what is still yours (Firebase project, `.env`, App Check, `firebase deploy`) is at the top of [SETUP.md](./SETUP.md). Use Windows Chrome for the on-device demo, not WSL and not Edge. This guide is the longer machine checklist.
+
 A beginner-friendly, step-by-step setup guide for Jeff’s **Nimo Windows laptop** (32 GB RAM, 8 GB GPU). Do this work in **PowerShell** on Windows, not in WSL, unless a step explicitly says otherwise.
 
 **Written:** Friday, November 27, 2026 (America/Phoenix, UTC-7)  
