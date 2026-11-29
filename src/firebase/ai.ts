@@ -17,12 +17,7 @@ import {
   redactAddressField,
   redactText,
 } from "../domain/redaction.ts";
-import {
-  hybridCheckSchema,
-  memoSchema,
-  redactionSchema,
-  roomAnalysisSchema,
-} from "../domain/schemas.ts";
+import { memoSchema, redactionSchema, roomAnalysisSchema } from "../domain/schemas.ts";
 import type {
   InferenceSource,
   PromptSettings,
@@ -33,6 +28,8 @@ import type {
 } from "../domain/types.ts";
 import { firebaseApp } from "./app.ts";
 
+// Stable Gemini Developer API id. Firebase lists it as billing-not-required
+// (firebase.google.com/docs/ai-logic/models, checked 2026-11-29). It is also the SDK default cloud fallback.
 export const CLOUD_MODEL = "gemini-3.5-flash-lite";
 const ON_DEVICE_MODEL_ID = "gemini-nano";
 
@@ -76,8 +73,6 @@ let roomOnDevice: GenerativeModel | null = null;
 let roomInCloud: GenerativeModel | null = null;
 let redactionModel: GenerativeModel | null = null;
 let memoModel: GenerativeModel | null = null;
-let checkOnDevice: GenerativeModel | null = null;
-let checkInCloud: GenerativeModel | null = null;
 
 function roomPreferOnDevice(): GenerativeModel {
   if (!roomOnDevice) {
@@ -135,48 +130,19 @@ function memoOnlyCloud(): GenerativeModel {
   return memoModel;
 }
 
-function checkPreferOnDevice(): GenerativeModel {
-  if (!checkOnDevice) {
-    checkOnDevice = getGenerativeModel(requireAi(), {
-      mode: InferenceMode.PREFER_ON_DEVICE,
-      inCloudParams: cloudGeneration(hybridCheckSchema),
-      onDeviceParams: {
-        promptOptions: { responseConstraint: hybridCheckSchema },
-      },
-    });
-  }
-  return checkOnDevice;
-}
-
-function checkOnlyCloud(): GenerativeModel {
-  if (!checkInCloud) {
-    checkInCloud = getGenerativeModel(requireAi(), {
-      mode: InferenceMode.ONLY_IN_CLOUD,
-      inCloudParams: {
-        model: CLOUD_MODEL,
-        generationConfig: { maxOutputTokens: 128 },
-      },
-    });
-  }
-  return checkInCloud;
-}
-
-export type DeviceModelKind = "room" | "redaction" | "check";
+export type DeviceModelKind = "room" | "redaction";
 
 function modelForKind(kind: DeviceModelKind): GenerativeModel {
-  if (kind === "room") {
-    return roomPreferOnDevice();
-  }
-  if (kind === "redaction") {
-    return redactOnlyOnDevice();
-  }
-  return checkPreferOnDevice();
+  return kind === "room" ? roomPreferOnDevice() : redactOnlyOnDevice();
 }
 
+const DEVICE_READY_WAIT_MS = 8_000;
+
 /**
- * Call from a click handler, before any await, so Chrome still has a user gesture.
- * Resolves when the on-device model is ready. PREFER_ON_DEVICE still falls back
- * to the cloud if this download is unfinished.
+ * Call from a click handler before any await, so Chrome still has a user gesture.
+ * Starts the Nano download. Do not block a PREFER_ON_DEVICE request on this promise
+ * unless the model is already available — otherwise the judge waits through the download
+ * instead of getting the cloud fallback.
  */
 export function primeDeviceModel(kind: DeviceModelKind): Promise<void> {
   const existing = deviceInits.get(kind);
@@ -196,6 +162,19 @@ export function primeDeviceModel(kind: DeviceModelKind): Promise<void> {
     });
   deviceInits.set(kind, pending);
   return pending;
+}
+
+/** Returns true only when init finished. A false result means use cloud or local redaction now. */
+export function waitBrieflyForDevice(pending: Promise<void>, shouldWait: boolean): Promise<boolean> {
+  if (!shouldWait) {
+    return Promise.resolve(false);
+  }
+  return Promise.race([
+    pending.then(() => true).catch(() => false),
+    new Promise<boolean>((resolve) => {
+      setTimeout(() => resolve(false), DEVICE_READY_WAIT_MS);
+    }),
+  ]);
 }
 
 async function withRetry<T>(run: () => Promise<T>): Promise<T> {
@@ -272,37 +251,6 @@ export async function analyzeRoom(input: {
     throw new Error(parsed.message);
   }
   return parsed.analysis;
-}
-
-export interface HybridCheckResult {
-  onDeviceText: string;
-  onDeviceSource: InferenceSource;
-  cloudText: string;
-  cloudSource: InferenceSource;
-}
-
-export async function runHybridCheck(): Promise<HybridCheckResult> {
-  const onDevice = await generateText(checkPreferOnDevice(), [
-    'Return JSON with status "ready" and a note of at most 12 words saying the hybrid check finished. Do not include names, phone numbers, or addresses.',
-  ]);
-  const cloud = await generateText(checkOnlyCloud(), [
-    "In one English sentence, confirm this DealWalk cloud check succeeded. Do not include personal data.",
-  ]);
-  let onDeviceText = onDevice.text.trim();
-  try {
-    const record = JSON.parse(onDevice.text) as { note?: string; status?: string };
-    if (record.note?.trim()) {
-      onDeviceText = record.note.trim();
-    }
-  } catch {
-    onDeviceText = onDevice.text.trim();
-  }
-  return {
-    onDeviceText,
-    onDeviceSource: onDevice.inferenceSource,
-    cloudText: cloud.text.trim(),
-    cloudSource: cloud.inferenceSource,
-  };
 }
 
 function roomLines(rooms: RedactionPreview["rooms"]): string {

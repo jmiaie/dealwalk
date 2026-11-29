@@ -4,11 +4,13 @@ import { blobToBase64 } from "../../data/photos.ts";
 import { formatRoughRange } from "../../domain/money.ts";
 import { shouldNudgeCloudMemo } from "../../domain/prompts.ts";
 import type { PromptSettings, Property, RedactionPreview, RehabMemo, Room } from "../../domain/types.ts";
+import { readDeviceAvailability } from "../deviceAvailability.ts";
 import {
   assistRedaction,
   buildRedactionPreview,
   explainModelFailure,
   primeDeviceModel,
+  waitBrieflyForDevice,
   writeRehabMemo,
 } from "../../firebase/ai.ts";
 import { firebaseApp } from "../../firebase/app.ts";
@@ -66,17 +68,14 @@ export function MemoPanel({
       setError("Add the Firebase web config in .env before generating a memo.");
       return;
     }
-    const deviceReady = redact ? primeDeviceModel("redaction") : primeDeviceModel("room");
+    const deviceReady = redact ? primeDeviceModel("redaction") : null;
     setBusy(true);
     setError(null);
     void (async () => {
       try {
-        if (redact) {
-          try {
-            await deviceReady;
-          } catch {
-            // Local redaction still runs. The preview tells the user if the model pass is unavailable.
-          }
+        if (redact && deviceReady) {
+          const status = await readDeviceAvailability();
+          const modelReady = await waitBrieflyForDevice(deviceReady, status === "available");
           const localPreview = buildRedactionPreview({
             displayName: property.displayName,
             address: property.address,
@@ -93,7 +92,9 @@ export function MemoPanel({
               defects: room.analysis?.defects ?? [],
             })),
           });
-          const assisted = await assistRedaction(localPreview, sensitiveSource);
+          const assisted = modelReady
+            ? await assistRedaction(localPreview, sensitiveSource)
+            : { ...localPreview, modelUnavailable: true };
           setPreview(assisted);
           return;
         }

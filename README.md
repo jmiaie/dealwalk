@@ -15,7 +15,7 @@ For #BuildHybridAI 2026 this repo went from a Kiro spec kit to a working Vite + 
 - On-device-preferred punch lists (score 1–5, category, defects, punch items) and a visible model status
 - Cloud rehab range and offer memo, optional PDF, with prior memo left in place if the request fails
 - Optional redaction preview before a cloud send
-- Anonymous auth (Google optional), Firestore per user, Remote Config prompt defaults, App Check, and Firebase Hosting config
+- Anonymous auth, Firestore per user, Remote Config prompt defaults, App Check, and Firebase Hosting config
 
 Photos stay in this browser (IndexedDB). Walk text, scores, and memos are stored in Firestore once Firebase is configured. There is a **Load sample walk** button with fictional data so a judge can run the path without a real address book.
 
@@ -28,7 +28,7 @@ Photos stay in this browser (IndexedDB). Walk text, scores, and memos are stored
 | Name / phone / address redaction assist | `ONLY_ON_DEVICE`, after a local pattern pass | **On device** only if the model produced the preview |
 | Rehab memo and optional PDF | `ONLY_IN_CLOUD` | **Cloud** |
 
-`initializeDeviceModel()` runs from the analysis or memo click, which is the user gesture Chrome requires. The cloud model is `gemini-3.5-flash-lite` on the Gemini Developer API free tier.
+`initializeDeviceModel()` runs from the analysis or memo click, which is the user gesture Chrome requires. If Nano is not already available, room analysis does not wait for the download: it returns on the cloud fallback and the badge says **Cloud** while the status panel keeps showing the download. The cloud model is `gemini-3.5-flash-lite`, a stable Gemini Developer API model that Firebase lists as not requiring billing.
 
 ## Run
 
@@ -51,18 +51,15 @@ Desktop Chrome 139 or newer. About 22 GB free on the Chrome profile drive for th
 3. Relaunch Chrome.
 4. Open `chrome://on-device-internals` and wait until the model is present. `await LanguageModel.availability()` in DevTools on an https page should report `available`, `downloading`, or `downloadable`.
 
-If that page says the model is unavailable, DealWalk still analyzes the room in the cloud and the badge says **Cloud**. The memo always needs a network connection.
+If that page says the model is unavailable or still downloading, DealWalk still analyzes the room in the cloud and the badge says **Cloud**. It does not sit on the download. The memo always needs a network connection.
 
 ## Free test path
 
 1. Deploy with the Spark plan and Gemini Developer API (see SETUP.md). Do not enable billing.
-2. Open the Hosting URL in Chrome.
-3. **Continue as guest**.
-4. **Load sample walk** (fictional duplex, two rooms, sample JPEGs).
-5. **Analyze room** on the kitchen and the hall bath. With Nano ready the badge says **On device**. With Nano missing it says **Cloud**.
-6. Leave **Redact names, phones, and the address** on, review the preview, then send. The memo badge says **Cloud**, and the dollar figures are labeled as a rough range.
-
-**Test on-device and cloud** on the home page runs one structured hybrid request and one cloud-only sentence, each with its own badge.
+2. Open the Hosting URL in Chrome. The app signs in as a guest. If Anonymous auth is not enabled, the page says so and offers **Continue as guest** after you turn it on.
+3. **Load sample walk** (fictional duplex, two rooms, sample JPEGs).
+4. **Analyze room** on the kitchen and the hall bath. With Nano already available the badge says **On device**. If Nano is missing or still downloading, the badge says **Cloud**.
+5. Leave **Redact names, phones, and the address** on, review the preview, then send. The memo badge says **Cloud**, and the dollar figures are labeled as a rough range.
 
 ## Suggested 3-minute demo
 

@@ -50,10 +50,3 @@ export const redactionSchema = Schema.object({
     }),
   },
 });
-
-export const hybridCheckSchema = Schema.object({
-  properties: {
-    status: Schema.enumString({ enum: ["ready"] }),
-    note: Schema.string(),
-  },
-});

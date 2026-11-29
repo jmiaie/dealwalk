@@ -50,6 +50,10 @@ export function errorMessage(error: unknown): string {
     return "The save was rejected. Sign in again, and deploy firestore.rules so each user can only read their own walks.";
   }
 
+  if (blob.includes("operation-not-allowed") || blob.includes("admin-restricted")) {
+    return "Anonymous sign-in is off. In Firebase Authentication, enable the Anonymous provider, then reload this page.";
+  }
+
   if (blob.includes("unauthenticated")) {
     return "Sign in before saving. Guest sign-in is enough for the demo.";
   }
@@ -80,7 +84,6 @@ export function isRetryableModelError(error: unknown): boolean {
     blob.includes("429") ||
     blob.includes("503") ||
     blob.includes("resource-exhausted") ||
-    blob.includes("resource_exhausted") ||
-    blob.includes("unavailable") && blob.includes("model")
+    blob.includes("resource_exhausted")
   );
 }

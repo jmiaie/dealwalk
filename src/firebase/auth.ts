@@ -1,13 +1,4 @@
-import {
-  getAuth,
-  GoogleAuthProvider,
-  onAuthStateChanged,
-  signInAnonymously,
-  signInWithPopup,
-  signOut,
-  type Auth,
-  type User,
-} from "firebase/auth";
+import { getAuth, onAuthStateChanged, signInAnonymously, signOut, type Auth, type User } from "firebase/auth";
 import { firebaseApp } from "./app.ts";
 
 export function dealAuth(): Auth {
@@ -23,12 +14,6 @@ export function watchAuth(listener: (user: User | null) => void): () => void {
 
 export function signInAsGuest(): Promise<User> {
   return signInAnonymously(dealAuth()).then((result) => result.user);
-}
-
-export function signInWithGoogle(): Promise<User> {
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
-  return signInWithPopup(dealAuth(), provider).then((result) => result.user);
 }
 
 export function signOutDeal(): Promise<void> {

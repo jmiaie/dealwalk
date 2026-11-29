@@ -18,7 +18,6 @@ export type SessionState =
 
 export interface SessionActions {
   signInGuest: () => Promise<void>;
-  signInGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   clearLocal: () => void;
 }

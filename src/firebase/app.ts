@@ -46,6 +46,19 @@ function installAppCheck(app: FirebaseApp): AppCheck {
   });
 }
 
+export function hostingSetupWarning(): string | null {
+  if (typeof location === "undefined" || isLocalHostname(location.hostname)) {
+    return null;
+  }
+  if (!firebaseApp) {
+    return "This hosted build has no Firebase web config. Fill .env, run npm run build, and deploy again. Vite reads that file only at build time.";
+  }
+  if (!recaptchaSiteKey()) {
+    return "This hosted build has no reCAPTCHA Enterprise site key, so App Check will block model calls. Set VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, rebuild, and deploy again.";
+  }
+  return null;
+}
+
 if (firebaseConfig) {
   try {
     firebaseApp = initializeApp(firebaseConfig);

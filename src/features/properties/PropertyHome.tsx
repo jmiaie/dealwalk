@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { HybridCheck } from "../../components/HybridCheck.tsx";
 import { ModelStatus } from "../../components/ModelStatus.tsx";
 import { createSampleWalk } from "../sampleWalk.ts";
 import type { ReadySession } from "../sessionContext.ts";
@@ -168,8 +167,6 @@ export function PropertyHome({
           </ul>
         </section>
       </section>
-
-      <HybridCheck />
     </div>
   );
 }

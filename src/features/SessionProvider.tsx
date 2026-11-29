@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { User } from "firebase/auth";
 import { clearLocalWalks } from "../data/localRepository.ts";
 import { DEFAULT_PROMPT_SETTINGS } from "../domain/prompts.ts";
 import type { PromptSettings } from "../domain/types.ts";
 import { errorMessage } from "../domain/errors.ts";
 import { firebaseApp, firebaseInitError } from "../firebase/app.ts";
-import { signInAsGuest, signInWithGoogle, signOutDeal, watchAuth } from "../firebase/auth.ts";
+import { signInAsGuest, signOutDeal, watchAuth } from "../firebase/auth.ts";
 import { loadPromptSettings } from "../firebase/remoteConfig.ts";
 import { SessionContext, type SessionActions, type SessionState } from "./sessionContext.ts";
 
@@ -16,6 +16,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
   const [prompts, setPrompts] = useState<PromptSettings>(DEFAULT_PROMPT_SETTINGS);
   const [revision, setRevision] = useState(0);
+  const [holdGuest, setHoldGuest] = useState(false);
+  const guestStarted = useRef(false);
 
   useEffect(() => {
     if (!configured) {
@@ -26,6 +28,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setAuthReady(true);
     });
   }, [configured]);
+
+  useEffect(() => {
+    if (!configured || !authReady || user || holdGuest || guestStarted.current) {
+      return;
+    }
+    guestStarted.current = true;
+    void signInAsGuest().catch((error: unknown) => {
+      guestStarted.current = false;
+      setAuthError(errorMessage(error));
+    });
+  }, [configured, authReady, user, holdGuest]);
 
   useEffect(() => {
     if (!configured) {
@@ -46,22 +59,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       async signInGuest() {
         setAuthError(null);
+        setHoldGuest(false);
+        guestStarted.current = true;
         try {
           await signInAsGuest();
         } catch (error) {
-          setAuthError(errorMessage(error));
-        }
-      },
-      async signInGoogle() {
-        setAuthError(null);
-        try {
-          await signInWithGoogle();
-        } catch (error) {
+          guestStarted.current = false;
           setAuthError(errorMessage(error));
         }
       },
       async signOut() {
         setAuthError(null);
+        setHoldGuest(true);
+        guestStarted.current = false;
         try {
           await signOutDeal();
         } catch (error) {
@@ -76,7 +86,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const state: SessionState = !authReady
+  const state: SessionState = !authReady || (configured && !user && !holdGuest && !authError)
     ? { status: "loading" }
     : configured && !user
       ? { status: "signed-out", error: authError }

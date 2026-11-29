@@ -4,8 +4,9 @@ import { blobToBase64, loadPhotoBlob, prepareRoomPhoto, savePhotoBlob } from "..
 import { shouldAnalyzeRoomInCloud } from "../../domain/prompts.ts";
 import type { ReadySession } from "../sessionContext.ts";
 import type { WalkStore } from "../useWalkStore.ts";
+import { readDeviceAvailability } from "../deviceAvailability.ts";
 import { firebaseApp } from "../../firebase/app.ts";
-import { analyzeRoom, explainModelFailure, primeDeviceModel } from "../../firebase/ai.ts";
+import { analyzeRoom, explainModelFailure, primeDeviceModel, waitBrieflyForDevice } from "../../firebase/ai.ts";
 import { MemoPanel } from "../memo/MemoPanel.tsx";
 import { photoFileError } from "../../domain/photoKind.ts";
 import { RoomCard } from "./RoomCard.tsx";
@@ -80,11 +81,8 @@ export function WalkPage({ session, store }: { session: ReadySession; store: Wal
     void (async () => {
       try {
         if (!forceCloud) {
-          try {
-            await deviceReady;
-          } catch {
-            // PREFER_ON_DEVICE falls back to the cloud when Nano is not ready.
-          }
+          const status = await readDeviceAvailability();
+          await waitBrieflyForDevice(deviceReady, status === "available");
         }
         let image: { base64: string; mimeType: string } | undefined;
         if (room.photoPath) {
