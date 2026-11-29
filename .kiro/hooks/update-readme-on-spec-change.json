@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Update README when specs change",
+      "description": "When a DealWalk spec file is saved by the agent, inject a prompt to keep README.md in sync with features, setup, and judging-facing hybrid behavior. Matcher accepts both Windows and POSIX path separators.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro[/\\\\]specs[/\\\\].*\\.md$",
+      "enabled": true,
+      "action": {
+        "type": "agent",
+        "prompt": "A file under .kiro/specs/ was just updated. Review the DealWalk specs (requirements.md, design.md, tasks.md) and update README.md only if the public description is now stale. Keep the README a skeleton plus accurate run instructions: product one-liner, hybrid on-device vs cloud behavior, the required On device / Cloud badge, Firebase/App Check setup pointers, and a reminder that /.kiro must stay committed. Do not invent features that are not in the spec. Do not add secrets, API keys, App Check debug tokens, or .env values. Do not rewrite steering files or expand scope beyond the spec."
+      }
+    }
+  ]
+}

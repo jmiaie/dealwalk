@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint TypeScript on save",
+      "description": "After the agent saves a TypeScript file, run ESLint with --fix. Uses a cross-platform Node helper so the hook works on Windows (PowerShell) and macOS. No-ops until package.json and eslint exist.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx)$",
+      "timeout": 60,
+      "enabled": true,
+      "action": {
+        "type": "command",
+        "command": "node scripts/lint-on-save.cjs"
+      }
+    }
+  ]
+}
