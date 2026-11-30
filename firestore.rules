@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// DealWalk Firestore rules. Local copy. Broader than the currently deployed rules. Do not deploy without review.
+// A user may read/write only their own users/{uid} tree. Everything else is
+// denied. Room documents (users/{uid}/properties/{id}/rooms/...) inherit the
+// same ownership boundary.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Everything not matched above is denied by default.
+  }
+}

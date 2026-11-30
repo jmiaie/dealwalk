@@ -1,23 +1,23 @@
 # DealWalk — Windows PC Setup Guide (Nimo)
 
-A beginner-friendly, step-by-step setup guide for Jeff’s **Nimo Windows laptop** (32 GB RAM, 8 GB GPU). Do this work in **PowerShell** on Windows, not in WSL, unless a step explicitly says otherwise.
+A beginner-friendly, step-by-step setup guide for Jeff’s **Nimo Windows laptop** (AMD Ryzen 5 3501U, Radeon Vega 8 integrated graphics, 32 GB RAM). Do this work in **PowerShell** on Windows, not in WSL, unless a step explicitly says otherwise.
 
-**Written:** Friday, November 27, 2026 (America/Phoenix, UTC-7)  
-**Machine:** Nimo laptop — 32 GB RAM, 8 GB GPU (primary DealWalk machine)  
+**Written:** Friday, November 27, 2026 (Sections 4 and 5 revised Saturday, November 28, for the clone flow) (America/Phoenix, UTC-7)  
+**Machine:** Nimo laptop — Ryzen 5 3501U, Vega 8 iGPU, 32 GB RAM (primary DealWalk machine). Windows reports about 1 GB adapter RAM for the iGPU, not a discrete 8 GB card.  
 **Deadline:** #BuildHybridAI 2026 is due **Monday, November 30, 2026, 2:00pm Pacific Time** (that is **3:00pm Arizona time**). The deadline is fixed.  
 **Official contest page:** https://firebasehybridaihackathon.devpost.com/
 
-This guide is based on the DealWalk starter kit (`SETUP.md`), the #BuildHybridAI plan, and the DealWalk Build Notes doc in this Drive folder. It does **not** create accounts or submit the hackathon entry for you. You will click Join / create the Firebase project / create the GitHub repo yourself.
+This guide is based on the DealWalk starter kit (`SETUP.md`), the #BuildHybridAI plan, and the DealWalk Build Notes doc in this Drive folder. It does **not** create accounts or submit the hackathon entry for you. The GitHub repo (`jmiaie/dealwalk`) already exists, so you clone it. You will still create the Firebase project yourself unless it has already been created for you.
 
-**PowerShell vs WSL:** Use **Windows PowerShell** (or Windows Terminal) and **Windows Google Chrome** for everything in this guide. You installed WSL2 Ubuntu on November 26, and it is fine to keep, but do **not** develop DealWalk inside WSL. Gemini Nano runs only in **desktop Chrome on Windows**, not in a Linux browser. Kiro, OBS, Git, Node, and Firebase CLI should all run on Windows so paths and the Chrome profile stay consistent. If you ever want to peek at the repo from Ubuntu, you can, but keep the project on the Windows drive (for example `C:\dev\dealwalk`) and do installs with Windows `npm`, not Linux `npm`.
+**PowerShell vs WSL:** Use **Windows PowerShell** (or Windows Terminal) and **Windows Google Chrome** for everything in this guide. You installed WSL2 Ubuntu on November 26, and it is fine to keep, but do **not** develop DealWalk inside WSL. Gemini Nano runs only in **desktop Chrome on Windows**, not in a Linux browser. Kiro, OBS, Git, Node, and Firebase CLI should all run on Windows so paths and the Chrome profile stay consistent. If you ever want to peek at the repo from Ubuntu, you can, but keep the project on the Windows drive (`C:\dev\dealwalk`, the clone of `jmiaie/dealwalk`) and do installs with Windows `npm`, not Linux `npm`.
 
-**Sign-in to use:** `jeffrey.milam@gmail.com` for Google, Firebase, and Kiro. Use your **personal** GitHub account (not a work/Mault org).
+**Sign-in to use:** `jeffrey.milam@gmail.com` for Google, Firebase, and Kiro. Use your **personal** GitHub account `jmiaie` (not a work/Mault org).
 
 ---
 
 ## Where you should be by tonight
 
-Today is Friday. You have about three and a half days. Aim to finish **Sections 1–5** today (tools, Chrome Nano download started, Firebase, GitHub, Kiro Prompt A). Saturday is for building tasks 1–8. Sunday is polish, Hosting, and recording clips. Monday morning is submit early, then clone for StitchWalk.
+Updated Saturday night. You have until Monday 3:00pm Arizona time. Aim to finish **Sections 1–5** (tools, Chrome Nano download started, Firebase, clone `jmiaie/dealwalk`, open it in Kiro, `npm install`, `.env.local`). There is no app code on `main` yet. Tonight: tools, Chrome Nano download, Firebase, clone, open in Kiro, Prompt A. Then Kiro builds the app (Prompts B and C). Sunday is for running it, Hosting, and recording clips. Monday morning is submit early, then clone for StitchWalk.
 
 ---
 
@@ -51,7 +51,7 @@ You want `RemoteSigned` or `Unrestricted`. If it still says `Restricted`, run th
 
 ### 1.3 Confirm RAM, GPU, and the GPU driver
 
-Nimo has **32 GB RAM** (well above the 16 GB CPU-fallback minimum) and an **8 GB GPU**. Chrome’s on-device model can run on a GPU with **strictly more than 4 GB of VRAM**, so **8 GB meets the official VRAM requirement**. Prefer the GPU path on this machine.
+Nimo has **32 GB RAM** and **4 CPU cores / 8 threads**, which meets Chrome’s **CPU fallback** rule (16 GB RAM or more and 4 CPU cores or more). Its GPU is the **AMD Radeon Vega 8** built into the Ryzen 5 3501U. Windows reports about 1 GB of adapter RAM, so do **not** expect the discrete-GPU path (that needs strictly more than 4 GB of VRAM). Chrome should download the **CPU** build of Gemini Nano. On-device still counts. It will be slower than a discrete GPU, so keep demo prompts short when you film.
 
 In PowerShell:
 
@@ -68,7 +68,7 @@ Update the driver from the GPU maker, not a random third-party “driver booster
 - If it shows **AMD**: use [AMD Drivers](https://www.amd.com/en/support).
 - If it shows **Intel Arc / Intel Graphics**: use [Intel Driver & Support Assistant](https://www.intel.com/content/www/us/en/support/detect.html).
 
-**Verify:** After a driver install and reboot, Task Manager still shows the 8 GB GPU, and there is no yellow warning on the display adapter in Device Manager (**Win + X → Device Manager → Display adapters**).
+**Verify:** Device Manager (**Win + X → Device Manager → Display adapters**) shows **AMD Radeon(TM) Vega 8 Graphics** with no yellow warning. Task Manager → Performance → GPU will not show 8 GB of dedicated memory. That is expected.
 
 ### 1.4 Free disk space (need at least 22 GB)
 
@@ -153,7 +153,7 @@ If `kiro` is not on PATH, that is OK — opening the Kiro app is enough.
 
 DealWalk’s “On device” path uses Chrome’s **Prompt API** and Gemini Nano (Gemma 4 / Nano 4 for this hackathon). Use **Google Chrome**, not Edge, even though Edge is Chromium-based. Do not use Chrome inside WSL.
 
-Nimo qualifies on hardware: **Windows 10/11**, **32 GB RAM**, **8 GB VRAM** (above the official “strictly more than 4 GB VRAM” GPU rule), and — once you finish 1.4 — at least **22 GB free**. Official hardware list (updated October 21, 2026): https://developer.chrome.com/docs/ai/prompt-api
+Nimo qualifies on hardware: **Windows 10 or 11**, **32 GB RAM and 4 CPU cores** (Chrome’s CPU path), and — once you finish 1.4 — at least **22 GB free**. Expect the CPU backend of Gemini Nano, not the GPU backend. Official hardware list (updated October 21, 2026): https://developer.chrome.com/docs/ai/prompt-api
 
 Flag names have changed across Chrome versions. The steps below ask you to **search in `chrome://flags`** rather than blindly trusting one old URL.
 
@@ -185,7 +185,7 @@ Flag names have changed across Chrome versions. The steps below ask you to **sea
    - **Chrome 139–150:** you may still see `#prompt-api-for-gemini-nano` and `#prompt-api-for-gemini-nano-multimodal-input`. Enable those.
    - **Chrome 151–157:** `#prompt-api` replaced the old `#prompt-api-for-gemini-nano` name. Enable `#prompt-api`, the multimodal flag if listed, and **Gemma 4 for Built-in AI**.
    - **Chrome 158+ (community reports, not official Chrome docs):** the long `#prompt-api-for-gemini-nano-multimodal-input` ID may be **gone**. Enable `#prompt-api`, `#prompt-api-multimodal-input`, and `#gemma4-for-built-in-ai`. A `#built-in-ai-mtp` (multi-token prediction) flag is optional.
-   - **Do not** look for “Enabled BypassPerfRequirement” / `#optimization-guide-on-device-model` on Chrome 154+. That old flag was removed. Your 8 GB GPU and 32 GB RAM already meet the published hardware bar.
+   - **Do not** look for “Enabled BypassPerfRequirement” / `#optimization-guide-on-device-model` on Chrome 154+. That old flag was removed. Your 32 GB RAM and 4 CPU cores already meet the published CPU hardware bar.
 
 4. Click **Relaunch** (or close all Chrome windows, including system tray, and reopen).
 
@@ -311,159 +311,147 @@ Your new DealWalk project should appear. If `firebase` is not recognized, close 
 
 ---
 
-## Section 4 — GitHub repo
+## Section 4 — Get the repo (already created: `jmiaie/dealwalk`)
 
-Kiroween requires **GitHub** (not GitLab). Use one public GitHub repo for DealWalk so you can clone it after Monday’s Hybrid deadline.
+**Update, Saturday Nov 28:** the public repo already exists at **https://github.com/jmiaie/dealwalk** (Apache-2.0, owner `jmiaie`). It already has the `.kiro/` steering, specs, and hooks in the first commit. **Do not create a new repo and do not `git init`.** You just clone it.
+
+- **GitHub Actions is turned off** on this repo (Settings → Actions → General → "Disable actions"). There are no workflow files. Do not add `.github/workflows`, and do not start the Copilot coding agent. Pushing costs no Actions minutes.
+- **PR #1** on branch `cursor/dealwalk-hybrid-app-6f4a` was **closed unmerged** on Nov 28. Do not use that code. Build the app fresh in Kiro from `.kiro/specs/dealwalk/`.
 
 ### 4.1 Git identity (prefer GitHub noreply)
 
-Do **not** put a private address in Git history if you can avoid it. GitHub’s noreply address is the better default.
-
-1. On GitHub, sign in to your **personal** account.
-2. Open **Settings → Emails**.
-3. Enable **Keep my email addresses private** if you want.
-4. Copy the address that looks like `...@users.noreply.github.com` (either `id+username@users.noreply.github.com` or `username@users.noreply.github.com`). Use **that**, not a guessed address.
-5. In PowerShell (this is global Git config; change the name if you prefer a different author name):
-
 ```powershell
-git config --global user.name "Jeff Milam"
-git config --global user.email "PASTE_YOUR_GITHUB_NOREPLY_HERE"
-git config --global --get user.name
-git config --global --get user.email
+git config --global user.name "Jeffrey Milam"
+git config --global user.email "jmiaie@users.noreply.github.com"
+git config --global core.autocrlf false
+git config --global init.defaultBranch main
 ```
 
-If you would rather use `jeffrey.milam@gmail.com` as the Git author, you may, but noreply is recommended.
+**Verify:** `git config --global --list` shows those values.
 
-**Verify:** `git config --global --get user.email` shows the noreply address you copied, or the Gmail address if you knowingly chose that.
+### 4.2 Sign in to GitHub from this PC and clone
 
-### 4.2 Create a new public repository
+Pick one way:
 
-1. On GitHub, click **New repository**.
-2. Name it something like `dealwalk`.
-3. Set it **Public**.
-4. **Do not** add a GitHub-generated README, `.gitignore`, or license in the website wizard if you will push the existing starter kit (the kit already has `LICENSE` Apache-2.0, `README.md`, and `.gitignore`). Adding those on GitHub first causes merge conflicts.
-5. Create the repository and copy the HTTPS or SSH URL.
-
-**Verify:** The empty GitHub page shows your repo as **Public**, with no initial commit yet (or only GitHub’s default if you accidentally added one — in that case, pull before you push).
-
-### 4.3 Place the starter kit, clone, and first push (including `.kiro`)
-
-The DealWalk starter kit already lives in your project files (on the shared box it is `/workspace/hackathons/dealwalk/` and `dealwalk-kiro-starter.zip`). On Nimo, put that kit at a **short Windows path**, for example:
+- **GitHub CLI (easiest):** `winget install --id GitHub.cli`, open a new PowerShell, run `gh auth login` (GitHub.com, HTTPS, "Login with a web browser"), then:
 
 ```powershell
-New-Item -ItemType Directory -Force -Path C:\dev | Out-Null
+mkdir C:\dev -ErrorAction SilentlyContinue
 cd C:\dev
+gh repo clone jmiaie/dealwalk
+cd dealwalk
 ```
 
-If you already have the unzipped `dealwalk` folder, copy or move it to `C:\dev\dealwalk`. If you only have the zip, extract it so that `C:\dev\dealwalk\.kiro` exists (the folder inside the zip is named `dealwalk`).
+- **Plain git:** `git clone https://github.com/jmiaie/dealwalk.git C:\dev\dealwalk` (a browser window opens the first time you push, to sign in).
 
-Then, in **PowerShell** (replace the GitHub URL):
+**Verify:** `dir -Force` in `C:\dev\dealwalk` shows `.kiro`, `LICENSE`, `README.md`, and `SETUP.md`. `.kiro` must be there.
+
+### 4.3 Get the app code
 
 ```powershell
-cd C:\dev\dealwalk
-git config core.autocrlf false
-git status
-# If this folder is not yet a git repo:
-git init
-git add .
-git status
+git fetch origin
+git ls-remote --heads origin
 ```
 
-**Critical:** `git status` must list `.kiro/` files (steering, specs, hooks). If `.kiro` does not appear, stop and fix `.gitignore` — it must **not** ignore `.kiro`. Kiroween can disqualify a repo that hides `/.kiro`.
+**Stay on `main`.** Do **not** check out `cursor/dealwalk-hybrid-app-6f4a`. That branch is the closed Cursor-agent PR #1. DealWalk app code must be generated fresh in Kiro from the `.kiro` spec after the event clock started.
 
-```powershell
-git commit -m "Add DealWalk Kiro starter kit (steering, specs, hooks, Apache-2.0)."
-git branch -M main
-git remote add origin PASTE_YOUR_GITHUB_REPO_URL
-git push -u origin main
-```
+`main` has no `package.json` yet. That is expected. Kiro creates the Vite + React + TypeScript app when you run Prompt B / task 1. Then `npm install` will work.
 
-The `LICENSE` file is already **Apache-2.0**. After the push, GitHub should detect the license in the repo **About** box. If it does not, wait a minute and refresh; the file must stay at the repo root.
+### 4.4 Safe commits from here on
 
-**Verify:**
-
-- In the GitHub file browser you can see `.kiro/steering/`, `.kiro/specs/dealwalk/`, `.kiro/hooks/`, and `LICENSE`.
-- The About section lists Apache License 2.0 (or the license file is clearly visible at the root).
-- You did not commit `.env`, debug tokens, or service account keys.
+- `git status` before every commit. Never commit `.env`, `.env.local`, App Check debug tokens, service account JSON, or anything with a secret. `.gitignore` already blocks `.env*`.
+- `/.kiro` stays committed (Kiroween requires it).
+- Push with `git push`. No CI will run.
 
 ---
 
-## Section 5 — Open the repo in Kiro and start building
+## Section 5 — Open the repo in Kiro, install, and add your Firebase config
 
-### 5.1 Open the folder
+**All Kiro work (spec changes, hooks, new features, fixes) must happen inside Kiro on Nimo**, so the credits and the Kiro usage evidence are real. Do not edit with another AI editor.
 
-1. In Kiro: **File → Open Folder** and choose `C:\dev\dealwalk` (or your path). You can also run `kiro .` from that folder in PowerShell if the CLI is installed.
-2. In the Kiro panel (ghost icon in the left bar):
-   - **Steering** should list `product.md`, `tech.md`, and `structure.md`. Do **not** click **Generate Steering Docs** in a way that overwrites these unless you have a backup.
-   - **Specs** may list `dealwalk`. If the panel does not show a hand-written spec, that is OK — the files in `.kiro/specs/dealwalk/` are still the source of truth.
-   - **Agent Hooks** should show lint-on-save and the README-on-spec-change hook. Lint will no-op until the Vite app exists.
+### 5.1 Open the folder in Kiro
 
-**Verify:** You can open `.kiro/specs/dealwalk/tasks.md` in Kiro and see tasks 1–10 unchecked.
+1. Start Kiro (signed in with `jeffrey.milam@gmail.com`).
+2. **File → Open Folder** → `C:\dev\dealwalk` (the clone, on `main`).
+3. Trust the folder if asked. In the Kiro panel, check that the **Steering** and **Specs** views list `product`, `tech`, `structure`, and the `dealwalk` spec.
+
+**Verify:** Kiro shows the three always-on steering files and the `dealwalk` spec with 10 tasks.
 
 ### 5.2 Run Prompt A (copy exactly)
 
-Paste this into the Kiro chat. It only asks Kiro to read the kit, not to write app code yet:
+Paste this into Kiro chat (it only reads, it changes nothing):
 
-> Read `.kiro/steering/product.md`, `tech.md`, and `structure.md`, and the spec in `.kiro/specs/dealwalk/` (requirements.md, design.md, tasks.md). Summarize the product, the hybrid inference rules, and task 1. Do not modify steering or specs unless I ask. Do not generate application source yet.
+```text
+Read .kiro/steering/product.md, tech.md, and structure.md, and the spec in .kiro/specs/dealwalk/ (requirements.md, design.md, tasks.md). Summarize the product, the hybrid inference rules, and task 1. Do not modify steering or specs unless I ask. Do not generate application source yet.
+```
 
-**Verify:** Kiro’s summary mentions DealWalk, `PREFER_ON_DEVICE` vs `ONLY_IN_CLOUD`, the On device / Cloud badge, and scaffolding a Vite + React + TypeScript app in this same repo root without deleting `/.kiro`.
+(Prompt A only reads. Do not generate the app until Prompt B, after you have Firebase config.)
 
-### 5.3 Prompt B — scaffold and hybrid spike (after Firebase config)
+### 5.3 Install and add `.env.local`
 
-When you have the Firebase web config from Section 3, paste this, then provide the config in chat or in a local `.env` that stays uncommitted:
+Do this **after** Kiro has scaffolded the app (Prompt B / task 1). Before that there is no `package.json` or `.env.example`.
 
-> Follow task 2 in `.kiro/specs/dealwalk/tasks.md`. First scaffold the Vite + React + TypeScript app in this same repository root (task 1) without moving or deleting `/.kiro` or `LICENSE`. Then add a minimal page: after a button click, call `initializeDeviceModel()`, run one `PREFER_ON_DEVICE` structured request and one `ONLY_IN_CLOUD` request through Firebase AI Logic, and show an On device / Cloud badge from `response.inferenceSource`. Use the Firebase web config I will paste. Do not commit secrets or App Check debug tokens.
-
-After the first localhost run, copy the App Check debug token from the browser console into the Firebase console (Section 3.2).
-
-**Verify:** In **Windows Chrome** (not Edge), `npm run dev` loads, a button click shows one **On device** result (or **Cloud** only if Nano is still downloading), and a **Cloud** result, each with a badge. If you get an App Check error, add the debug token and retry.
-
-### 5.4 Prompt C — implement tasks 1–10 in order
-
-> Implement `.kiro/specs/dealwalk/tasks.md` in order, starting at the first incomplete task. Stay inside the spec. Every AI result needs an On device or Cloud badge. Do not implement StitchWalk or load `#stitchwalk-extension` until I say the Hybrid repo has been submitted and cloned.
-
-Work the tasks in this order (do not skip ahead to Hosting until the happy path works locally):
-
-| Task | What it is | Aim to finish |
-| --- | --- | --- |
-| 1 | Scaffold Vite + React + TypeScript in the repo root | Friday |
-| 2 | Firebase AI Logic hybrid spike + badges | Friday |
-| 3 | Domain types, schemas, InferenceBadge | Saturday |
-| 4 | Property create and list (Auth + Firestore) | Saturday |
-| 5 | Room walk, JPEG/PNG photo, notes | Saturday |
-| 6 | On-device punch list + model status | Saturday |
-| 7 | Cloud rehab budget + offer memo + optional PDF | Saturday |
-| 8 | Optional redaction before cloud send | Saturday |
-| 9 | Remote Config, polish, empty/error states | Sunday |
-| 10 | Firebase Hosting, production App Check, README, demo ready | Sunday |
-
-**Verify after each task:** the app still runs, badges still show, and you commit to GitHub (`/.kiro` still present). Optional later: task 11 (Storage for photos) only if the happy path is already solid.
-
-### 5.5 Daily run commands (PowerShell, from the repo root)
+In PowerShell, from the repo root:
 
 ```powershell
 cd C:\dev\dealwalk
 npm install
+copy .env.example .env.local
+notepad .env.local
+```
+
+Fill in the public web config from Firebase console → Project settings → Your apps → Web app → SDK setup and configuration → **Config**:
+
+```text
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=<project-id>.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=<project-id>
+VITE_FIREBASE_STORAGE_BUCKET=<project-id>.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=...
+VITE_FIREBASE_APP_ID=...
+VITE_RECAPTCHA_ENTERPRISE_SITE_KEY=
+```
+
+Leave the reCAPTCHA key empty on localhost. `.env.local` is ignored by git. Never paste a debug token or service account key into any committed file.
+
+Until the Firebase project exists, you can still run Prompt A. Do not run Prompt B until you have the web config values below.
+
+### 5.4 Run it and register the App Check debug token
+
+```powershell
 npm run dev
 ```
 
-In another PowerShell window:
+1. Open the printed URL (usually `http://localhost:5173`) in **Google Chrome** (not Edge).
+2. Open DevTools (F12) → Console. Copy the line `AppCheck debug token: "…"`.
+3. Firebase console → **App Check → Apps →** your web app → ⋮ → **Manage debug tokens** → paste it. Never commit it.
+4. Reload. Click **Continue as guest**, then **Load sample walk**, analyze a room, and check that the badge reads **On device** (Nano ready) or **Cloud** (fallback). Then write the memo (always **Cloud**).
+
+**Verify:** both badges appear in a recording-worthy run, with no App Check errors in the console.
+
+### 5.5 Build and test checks (PowerShell, repo root)
 
 ```powershell
-cd C:\dev\dealwalk
 npm run lint
+npm run test
 npm run build
 ```
 
-(Those `lint` / `build` scripts exist after task 1.) Open the local URL in **Chrome**. For a Hosting deploy (task 10):
+### 5.6 Using Kiro for the remaining work
+
+Open the spec's `tasks.md` in Kiro and start tasks from there, or give Kiro focused prompts, for example: "Review the app against `.kiro/specs/dealwalk/requirements.md` and list gaps." "Fix the top three gaps." "Polish the empty and error states." Commit after each task and `git push`.
+
+### 5.7 Deploy to Firebase Hosting (Sunday)
 
 ```powershell
+npm install -g firebase-tools
 firebase login
 firebase use --add
-firebase deploy --only hosting
+npm run build
+firebase deploy --only hosting,firestore
 ```
 
-Follow the CLI prompts; do not commit `.env` or debug tokens.
+`firebase use --add` replaces the placeholder `YOUR_FIREBASE_PROJECT_ID` in `.firebaserc`. For the hosted site create a **reCAPTCHA Enterprise** key for the Hosting domain only, register it as the App Check provider on the web app, and set `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY` in `.env.local` before the build. Never add `localhost` to that key's domains.
 
 ---
 
@@ -492,7 +480,7 @@ In **Settings → Output**:
 - Output mode: **Advanced** (or Simple if you prefer fewer options).
 - Recording format: **MKV**. If OBS or the PC crashes mid-clip, MKV is usually still playable. On Sunday, use **File → Remux Recordings** to convert the takes you will edit to **MP4** for your editor / YouTube.
 - Resolution and frame rate: **1920×1080**, **30 fps** (set **Base** and **Output** canvas to 1920×1080 in **Settings → Video**, and Common FPS = 30).
-- Encoder, in this order: **NVIDIA NVENC** if the 8 GB GPU is NVIDIA (best); **AMD AMF** if it is AMD; otherwise **x264** (software, still fine at 1080p30). You can see the GPU name in Task Manager.
+- Encoder: try **AMD AMF** first (Vega 8 is AMD). If OBS drops frames or AMF is missing, use **x264** (software, still fine at 1080p30 on this CPU). There is no NVIDIA GPU, so skip NVENC.
 - Rate control: CBR or CQP; about **8–12 Mbps** is plenty for a screen-recorded product demo. You do not need a huge bitrate.
 - Audio: record **Desktop audio**. Turn on a microphone track only if you will narrate live; you can also add voice-over on Sunday.
 
@@ -562,7 +550,7 @@ Never commit `.env`, App Check debug tokens, or service account files.
 - Confirm **22 GB free** on the Chrome-profile drive. If space later drops under ~10 GB, Chrome may have deleted the model.
 - Use unmetered Wi-Fi/Ethernet. Wait on `chrome://on-device-internals`.
 - Run the DevTools test on an https page such as `https://example.com`.
-- 8 GB VRAM and 32 GB RAM already meet official hardware rules; this is usually flags, disk, version, or the wrong browser — not the Nimo GPU size.
+- 32 GB RAM and 4 CPU cores meet the CPU rule. If the model is `unavailable`, it is usually flags, disk, Chrome version, or the wrong browser. Check `chrome://on-device-internals` for **Backend Type: CPU**.
 - Last resort: try Chrome Dev/Canary and the Chrome 158+ flag names in Section 2.2.
 
 **App Check 403 / permission errors on localhost**
